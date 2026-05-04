@@ -1,0 +1,3151 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_MYSQL",
+      "label": "mysql",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "mysql",
+      "pluginName": "MySQL"
+    }
+  ],
+  "__elements": {},
+  "__requires": [
+    {
+      "type": "panel",
+      "id": "bargauge",
+      "name": "Bar gauge",
+      "version": ""
+    },
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "12.4.0-19274378403"
+    },
+    {
+      "type": "datasource",
+      "id": "mysql",
+      "name": "MySQL",
+      "version": "12.4.0-19274378403"
+    },
+    {
+      "type": "panel",
+      "id": "piechart",
+      "name": "Pie chart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "Table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "Time series",
+      "version": ""
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Trino 479",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "panels": [],
+      "title": "Main",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
+            "fillOpacity": 72,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 1
+      },
+      "id": 10,
+      "interval": "15s",
+      "maxDataPoints": 60,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH RECURSIVE query_intervals AS (\n    SELECT\n        MD5(TRIM(\n            REGEXP_REPLACE(\n                REGEXP_REPLACE(\n                    REGEXP_REPLACE(\n                        REGEXP_REPLACE(\n                            REGEXP_REPLACE(\n                                REGEXP_REPLACE(\n                                    query,\n                                    '/\\\\*.*?\\\\*/',\n                                    ''\n                                ),\n                                '--[^\\\\n]*',\n                                ''\n                            ),\n                            \"'[^']*'\", '?'\n                        ),\n                        '[0-9]+(\\\\.[0-9]+)?', '?'\n                    ),\n                    '\\\\n\\\\s*\\\\n+',\n                    '\\n'\n                ),\n                '^\\\\s*\\\\n+',\n                ''\n            )\n        )) AS query_hash,\n\n        LEFT(TRIM(\n            REGEXP_REPLACE(\n                REGEXP_REPLACE(\n                    REGEXP_REPLACE(\n                        REGEXP_REPLACE(\n                            REGEXP_REPLACE(\n                                REGEXP_REPLACE(\n                                    query,\n                                    '/\\\\*.*?\\\\*/',\n                                    ''\n                                ),\n                                '--[^\\\\n]*',\n                                ''\n                            ),\n                            \"'[^']*'\", '?'\n                        ),\n                        '[0-9]+(\\\\.[0-9]+)?', '?'\n                    ),\n                    '\\\\n\\\\s*\\\\n+',\n                    '\\n'\n                ),\n                '^\\\\s*\\\\n+',\n                ''\n            )\n        ), $text_truncate) AS query_short,\n\n        UNIX_TIMESTAMP(STR_TO_DATE(SUBSTRING(query_id, 1, 15), '%Y%m%d_%H%i%s')) AS interval_ts,\n        UNIX_TIMESTAMP(STR_TO_DATE(SUBSTRING(query_id, 1, 15), '%Y%m%d_%H%i%s')) + execution_time_millis / 1000 AS end_ts\n\n    FROM $table_name\n    WHERE query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                       AND DATE_FORMAT($__timeTo(), '%Y%m%d_%H%i%s')\n),\n\nexpanded AS (\n    SELECT query_hash, query_short, interval_ts, end_ts\n    FROM query_intervals\n\n    UNION ALL\n\n    SELECT query_hash, query_short, interval_ts + ($__interval_ms / 1000), end_ts\n    FROM expanded\n    WHERE interval_ts + ($__interval_ms / 1000) <= end_ts\n)\n\nSELECT\n    FROM_UNIXTIME(\n        FLOOR(interval_ts / ($__interval_ms / 1000)) * ($__interval_ms / 1000)\n    ) AS time,\n    query_hash,\n    query_short,\n    COUNT(*) AS value\n\nFROM expanded\n\nWHERE query_hash IN (\n    SELECT query_hash\n    FROM (\n        SELECT\n            MD5(TRIM(\n                REGEXP_REPLACE(\n                    REGEXP_REPLACE(\n                        REGEXP_REPLACE(\n                            REGEXP_REPLACE(\n                                REGEXP_REPLACE(\n                                    REGEXP_REPLACE(\n                                        query,\n                                        '/\\\\*.*?\\\\*/',\n                                        ''\n                                    ),\n                                    '--[^\\\\n]*',\n                                    ''\n                                ),\n                                \"'[^']*'\", '?'\n                            ),\n                            '[0-9]+(\\\\.[0-9]+)?', '?'\n                        ),\n                        '\\\\n\\\\s*\\\\n+',\n                        '\\n'\n                    ),\n                    '^\\\\s*\\\\n+',\n                    ''\n                )\n            )) AS query_hash,\n            COUNT(*) AS cnt\n\n        FROM $table_name\n        WHERE query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                           AND DATE_FORMAT($__timeTo(), '%Y%m%d_%H%i%s')\n\n        GROUP BY query_hash\n        ORDER BY cnt DESC\n        LIMIT $top_n\n    ) top_queries\n)\n\nGROUP BY time, query_hash, query_short\nORDER BY time ASC;",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries Count",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "query_short"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": false
+            }
+          }
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "executions"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "total_execution_time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "avg_execution_time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "min"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p90"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p99"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "max"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "id": 16,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": []
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH normalized AS (\n    SELECT\n        MD5(TRIM(\n            REGEXP_REPLACE(\n                REGEXP_REPLACE(\n                    REGEXP_REPLACE(\n                        REGEXP_REPLACE(\n                            REGEXP_REPLACE(\n                                REGEXP_REPLACE(\n                                    query,\n                                    '/\\\\*.*?\\\\*/',\n                                    ''\n                                ),\n                                '--[^\\\\n]*',\n                                ''\n                            ),\n                            \"'[^']*'\", '?'\n                        ),\n                        '[0-9]+(\\\\.[0-9]+)?', '?'\n                    ),\n                    '\\\\n\\\\s*\\\\n+',\n                    '\\n'\n                ),\n                '^\\\\s*\\\\n+',\n                ''\n            )\n        )) AS query_hash,\n\n        LEFT(TRIM(\n            REGEXP_REPLACE(\n                REGEXP_REPLACE(\n                    REGEXP_REPLACE(\n                        REGEXP_REPLACE(\n                            REGEXP_REPLACE(\n                                REGEXP_REPLACE(\n                                    query,\n                                    '/\\\\*.*?\\\\*/',\n                                    ''\n                                ),\n                                '--[^\\\\n]*',\n                                ''\n                            ),\n                            \"'[^']*'\", '?'\n                        ),\n                        '[0-9]+(\\\\.[0-9]+)?', '?'\n                    ),\n                    '\\\\n\\\\s*\\\\n+',\n                    '\\n'\n                ),\n                '^\\\\s*\\\\n+',\n                ''\n            )\n        ), $text_truncate) AS query_short,\n\n        execution_time_millis\n    FROM $table_name\n    WHERE query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                       AND DATE_FORMAT($__timeTo(), '%Y%m%d_%H%i%s')\n),\n\ntop_queries AS (\n    SELECT query_hash\n    FROM normalized\n    GROUP BY query_hash\n    ORDER BY SUM(execution_time_millis) DESC\n    LIMIT $top_n\n),\n\nranked AS (\n    SELECT\n        n.query_hash,\n        n.query_short,\n        n.execution_time_millis,\n        PERCENT_RANK() OVER (\n            PARTITION BY n.query_hash\n            ORDER BY n.execution_time_millis\n        ) AS percentile_rank\n    FROM normalized n\n    JOIN top_queries t\n        ON n.query_hash = t.query_hash\n)\n\nSELECT\n    query_short,\n    COUNT(*) AS executions,\n    SUM(execution_time_millis) AS total_execution_time,\n    ROUND(AVG(execution_time_millis), 2) AS avg_execution_time,\n    MIN(execution_time_millis) AS min,\n    MIN(CASE WHEN percentile_rank >= 0.50 THEN execution_time_millis END) AS p50,\n    MIN(CASE WHEN percentile_rank >= 0.90 THEN execution_time_millis END) AS p90,\n    MIN(CASE WHEN percentile_rank >= 0.95 THEN execution_time_millis END) AS p95,\n    MIN(CASE WHEN percentile_rank >= 0.99 THEN execution_time_millis END) AS p99,\n    MAX(execution_time_millis) AS max\nFROM ranked\nGROUP BY query_hash, query_short\nORDER BY total_execution_time DESC;",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries Execution Stats",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [],
+            "keepFields": false,
+            "naming": {
+              "asLabels": false
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "executions"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "total_execution_time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "max_execution_time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "avg_execution_time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "min_execution_time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "id": 14,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": []
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  t.query_id,\n  LEFT(t.query, $text_truncate) AS query,\n  t.query_state,\n  t.query_type,   \n  t.user,\n  t.principal,\n  LEFT(t.source, $text_truncate) AS source,\n  LEFT(t.user_agent, $text_truncate) AS user_agent,  \n  t.remote_client_address \nFROM $table_name t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\n      AND t.query_state = \"FINISHED\"\nORDER BY query_id DESC\nLIMIT $top_n;\n",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Last $top_n Finished Queries",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [],
+            "keepFields": false,
+            "naming": {
+              "asLabels": false
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "executions"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "total_execution_time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "max_execution_time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "avg_execution_time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "min_execution_time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "id": 15,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": []
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  t.query_id,\n  LEFT(t.query, $text_truncate) AS query,\n  t.query_state,\n  t.query_type,   \n  t.user,\n  t.principal,\n  LEFT(t.source, $text_truncate) AS source,\n  LEFT(t.user_agent, $text_truncate) AS user_agent,  \n  t.remote_client_address,\n  t.error_code,\n  t.error_type,\n  t.failure_type,\n  LEFT(t.failure_message, $text_truncate) AS failure_message,\n  LEFT(t.failures_json, $text_truncate) AS failures_json,    \n  LEFT(t.failure_task, $text_truncate) AS failure_task,  \n  failure_host  \nFROM $table_name t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\n      AND t.query_state != \"FINISHED\"\nORDER BY query_id DESC\nLIMIT $top_n;\n",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Last $top_n Failed Queries",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [],
+            "keepFields": false,
+            "naming": {
+              "asLabels": false
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 0,
+        "y": 27
+      },
+      "id": 17,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "sort": "desc",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    COUNT(*) AS user,\n    t.user AS metric\nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY t.user\nORDER BY user DESC\nLIMIT ${top_n};",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries by User",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 4,
+        "y": 27
+      },
+      "id": 23,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "sort": "desc",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    COUNT(*) AS user_agent,\n    t.user_agent AS metric\nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY t.user_agent\nORDER BY user_agent DESC\nLIMIT ${top_n};",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries by User Agent",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 8,
+        "y": 27
+      },
+      "id": 22,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "sort": "desc",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    COUNT(*) AS remote_client_address,\n    t.remote_client_address AS metric\nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY t.remote_client_address\nORDER BY remote_client_address DESC\nLIMIT ${top_n};",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries by Remote Client Address",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 12,
+        "y": 27
+      },
+      "id": 24,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "sort": "desc",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    COUNT(*) AS catalog,\n    t.catalog AS metric\nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY t.catalog\nORDER BY catalog DESC\nLIMIT ${top_n};",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries by Catalog",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 16,
+        "y": 27
+      },
+      "id": 18,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "sort": "desc",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    COUNT(*) AS query_state,\n    t.query_state AS metric\nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY t.query_state\nORDER BY query_state DESC\nLIMIT ${top_n};",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries by Query State",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 20,
+        "y": 27
+      },
+      "id": 25,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "sort": "desc",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    COUNT(*) AS error_code,\n    t.error_code AS metric\nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\n      AND error_code IS NOT NULL\nGROUP BY t.error_code\nORDER BY error_code DESC\nLIMIT ${top_n};",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries by Error Code",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 35
+      },
+      "id": 20,
+      "options": {
+        "displayMode": "lcd",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    SUM(t.execution_time_millis) AS execution_time,\n    t.user AS metric\nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY t.user\nORDER BY execution_time DESC\nLIMIT ${top_n};",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries by User execution_time",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 35
+      },
+      "id": 19,
+      "options": {
+        "displayMode": "basic",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    SUM(t.cpu_time_millis) AS cpu_time,\n    t.user AS metric\nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY t.user\nORDER BY cpu_time DESC\nLIMIT ${top_n};",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries by User cpu_time",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 35
+      },
+      "id": 21,
+      "options": {
+        "displayMode": "lcd",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    SUM(t.cumulative_memory) AS cumulative_memory,\n    t.user AS metric\nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY t.user\nORDER BY cumulative_memory DESC\nLIMIT ${top_n};",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries by User cumulative_memory",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 35
+      },
+      "id": 26,
+      "options": {
+        "displayMode": "basic",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    SUM(t.failed_cpu_time_millis) AS failed_cpu_time,\n    t.user AS metric\nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY t.user\nORDER BY failed_cpu_time DESC\nLIMIT ${top_n};",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Queries by User failed_cpu_time",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "id": 2,
+      "panels": [],
+      "title": "Top ${top_n} Queries",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "query_id"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "queued_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "query"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 432
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "scheduled_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "starting_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "analysis_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "planning_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "waiting_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "execution_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "peak_memory_bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "total_bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "total_rows"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "written_bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "written_rows"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cumulative_memory"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cpu_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "input_blocked_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "output_blocked_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "completed_splits"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "internal_network_bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "internal_network_rows"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed_cpu_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wall_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed_scheduled_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "planning_cpu_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed_input_blocked_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed_output_blocked_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "physical_input_read_time_millis"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "peak_task_memory_bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "physical_input_bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "physical_input_rows"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "output_bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "output_rows"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed_cumulative_memory"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "id": 4,
+      "maxPerRow": 2,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": []
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "repeat": "top_n_by",
+      "repeatDirection": "v",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  t.query_id,\n  LEFT(t.query, $text_truncate) AS query,\n  t.query_state,\n  t.query_type,   \n  t.user,\n  t.principal,\n  LEFT(t.source, $text_truncate) AS source,\n  LEFT(t.user_agent, $text_truncate) AS user_agent,  \n  t.remote_client_address, \n  t.client_tags_json,  \n  t.cpu_time_millis,\n  t.failed_cpu_time_millis,\n  t.wall_time_millis, \n  t.queued_time_millis,\n  t.scheduled_time_millis,\n  t.failed_scheduled_time_millis,\n  t.waiting_time_millis, \n  t.analysis_time_millis,   \n  t.planning_time_millis,\n  t.planning_cpu_time_millis,\n  t.starting_time_millis,  \n  t.execution_time_millis,\n  t.input_blocked_time_millis,\n  t.failed_input_blocked_time_millis,\n  t.output_blocked_time_millis,\n  t.failed_output_blocked_time_millis,\n  t.physical_input_read_time_millis,\n  t.peak_memory_bytes,\n  t.peak_task_memory_bytes,\n  t.physical_input_bytes,\n  t.physical_input_rows,\n  t.internal_network_bytes,\n  t.internal_network_rows,  \n  t.total_bytes,\n  t.total_rows,\n  t.output_bytes,\n  t.output_rows,\n  t.written_bytes,\n  t.written_rows,\n  t.cumulative_memory,\n  t.failed_cumulative_memory,\n  t.completed_splits,\n  t.retry_policy,\n  t.server_address,\n  t.server_version,\n  t.environment,  \n  t.resource_group_id,\n  t.catalog,\n  t.schema,   \n  LEFT(t.session_properties_json, $text_truncate) AS session_properties_json, \n  LEFT(t.warnings_json, $text_truncate) AS warnings_json,\n  t.transaction_id,\n  t.trace_token, \n  t.error_code,\n  t.error_type,\n  t.failure_type,\n  LEFT(t.failure_message, $text_truncate) AS failure_message,\n  LEFT(t.failures_json, $text_truncate) AS failures_json,    \n  LEFT(t.failure_task, $text_truncate) AS failure_task,  \n  failure_host\nFROM $table_name t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nORDER BY ${top_n_by:raw} DESC\nLIMIT $top_n;\n",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Top $top_n Queries by $top_n_by",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": true,
+                "field": "$top_n_by"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 84
+      },
+      "id": 5,
+      "panels": [],
+      "title": "Query Counter Stats",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
+            "fillOpacity": 43,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 85
+      },
+      "id": 6,
+      "interval": "15s",
+      "maxDataPoints": 60,
+      "maxPerRow": 2,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "repeat": "query_by",
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    FROM_UNIXTIME(\n        FLOOR(\n            UNIX_TIMESTAMP(STR_TO_DATE(SUBSTRING(t.query_id, 1, 15), '%Y%m%d_%H%i%s')) \n            / ($__interval_ms / 1000)\n        ) * ($__interval_ms / 1000)\n    ) AS time,\n    COUNT(*) AS ${query_by:raw},\n    t.${query_by:raw} AS metric\n\n    \nFROM ${table_name} t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                     AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY time, t.${query_by:raw}\nORDER BY time ASC;\n",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Query Count by $query_by",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 101
+      },
+      "id": 9,
+      "panels": [],
+      "repeat": "query_duration_by",
+      "title": "Query Duration by $query_duration_by",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
+            "fillOpacity": 43,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 102
+      },
+      "id": 7,
+      "interval": "15s",
+      "maxDataPoints": 60,
+      "maxPerRow": 2,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0-19274378403",
+      "repeat": "query_by",
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "dataset": "trino_log",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n    FROM_UNIXTIME(\n        FLOOR(\n            UNIX_TIMESTAMP(STR_TO_DATE(SUBSTRING(t.query_id,1,15), '%Y%m%d_%H%i%s')) \n            / ($__interval_ms / 1000)\n        ) * ($__interval_ms / 1000)\n    ) AS time,\n    SUM(t.${query_duration_by:raw}) AS ${query_by:raw},\n    t.${query_by:raw} AS metric\nFROM $table_name t\nWHERE t.query_id BETWEEN DATE_FORMAT($__timeFrom(), '%Y%m%d_%H%i%s')\n                   AND DATE_FORMAT($__timeTo(),   '%Y%m%d_%H%i%s')\nGROUP BY time, ${query_by:raw}\nORDER BY time ASC;\n",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
+        }
+      ],
+      "title": "Total $query_duration_by by $query_by",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "metric"
+            ],
+            "keepFields": false
+          }
+        }
+      ],
+      "type": "timeseries"
+    }
+  ],
+  "preload": false,
+  "refresh": "1m",
+  "schemaVersion": 42,
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "",
+          "value": "${DS_MYSQL}",
+          "selected": true
+        },
+        "description": "",
+        "name": "datasource",
+        "options": [],
+        "query": "mysql",
+        "refresh": 1,
+        "regex": "",
+        "type": "datasource"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "mysql",
+          "uid": "${datasource}"
+        },
+        "definition": "show tables",
+        "name": "table_name",
+        "options": [],
+        "query": "show tables",
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "250",
+          "value": "250"
+        },
+        "name": "text_truncate",
+        "options": [
+          {
+            "selected": false,
+            "text": "50",
+            "value": "50"
+          },
+          {
+            "selected": true,
+            "text": "250",
+            "value": "250"
+          },
+          {
+            "selected": false,
+            "text": "1000",
+            "value": "1000"
+          },
+          {
+            "selected": false,
+            "text": "10000",
+            "value": "10000"
+          },
+          {
+            "selected": false,
+            "text": "1000000000",
+            "value": "1000000000"
+          }
+        ],
+        "query": "50, 250, 1000, 10000, 1000000000",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "text": "15",
+          "value": "15"
+        },
+        "name": "top_n",
+        "options": [
+          {
+            "selected": false,
+            "text": "1",
+            "value": "1"
+          },
+          {
+            "selected": false,
+            "text": "5",
+            "value": "5"
+          },
+          {
+            "selected": true,
+            "text": "15",
+            "value": "15"
+          },
+          {
+            "selected": false,
+            "text": "50",
+            "value": "50"
+          },
+          {
+            "selected": false,
+            "text": "250",
+            "value": "250"
+          },
+          {
+            "selected": false,
+            "text": "1000",
+            "value": "1000"
+          }
+        ],
+        "query": "1, 5, 15, 50, 250, 1000",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "text": [
+            "query_id",
+            "cpu_time_millis",
+            "planning_time_millis",
+            "execution_time_millis",
+            "peak_task_memory_bytes"
+          ],
+          "value": [
+            "query_id",
+            "cpu_time_millis",
+            "planning_time_millis",
+            "execution_time_millis",
+            "peak_task_memory_bytes"
+          ]
+        },
+        "includeAll": true,
+        "multi": true,
+        "name": "top_n_by",
+        "options": [
+          {
+            "selected": true,
+            "text": "query_id",
+            "value": "query_id"
+          },
+          {
+            "selected": true,
+            "text": "cpu_time_millis",
+            "value": "cpu_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "failed_cpu_time_millis",
+            "value": "failed_cpu_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "wall_time_millis",
+            "value": "wall_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "queued_time_millis",
+            "value": "queued_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "scheduled_time_millis",
+            "value": "scheduled_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "failed_scheduled_time_millis",
+            "value": "failed_scheduled_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "waiting_time_millis",
+            "value": "waiting_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "analysis_time_millis",
+            "value": "analysis_time_millis"
+          },
+          {
+            "selected": true,
+            "text": "planning_time_millis",
+            "value": "planning_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "planning_cpu_time_millis",
+            "value": "planning_cpu_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "starting_time_millis",
+            "value": "starting_time_millis"
+          },
+          {
+            "selected": true,
+            "text": "execution_time_millis",
+            "value": "execution_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "input_blocked_time_millis",
+            "value": "input_blocked_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "failed_input_blocked_time_millis",
+            "value": "failed_input_blocked_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "output_blocked_time_millis",
+            "value": "output_blocked_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "failed_output_blocked_time_millis",
+            "value": "failed_output_blocked_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "physical_input_read_time_millis",
+            "value": "physical_input_read_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "peak_memory_bytes",
+            "value": "peak_memory_bytes"
+          },
+          {
+            "selected": true,
+            "text": "peak_task_memory_bytes",
+            "value": "peak_task_memory_bytes"
+          },
+          {
+            "selected": false,
+            "text": "physical_input_bytes",
+            "value": "physical_input_bytes"
+          },
+          {
+            "selected": false,
+            "text": "physical_input_rows",
+            "value": "physical_input_rows"
+          },
+          {
+            "selected": false,
+            "text": "internal_network_bytes",
+            "value": "internal_network_bytes"
+          },
+          {
+            "selected": false,
+            "text": "internal_network_rows",
+            "value": "internal_network_rows"
+          },
+          {
+            "selected": false,
+            "text": "total_bytes",
+            "value": "total_bytes"
+          },
+          {
+            "selected": false,
+            "text": "total_rows",
+            "value": "total_rows"
+          },
+          {
+            "selected": false,
+            "text": "output_bytes",
+            "value": "output_bytes"
+          },
+          {
+            "selected": false,
+            "text": "output_rows",
+            "value": "output_rows"
+          },
+          {
+            "selected": false,
+            "text": "written_bytes",
+            "value": "written_bytes"
+          },
+          {
+            "selected": false,
+            "text": "written_rows",
+            "value": "written_rows"
+          },
+          {
+            "selected": false,
+            "text": "cumulative_memory",
+            "value": "cumulative_memory"
+          },
+          {
+            "selected": false,
+            "text": "failed_cumulative_memory",
+            "value": "failed_cumulative_memory"
+          },
+          {
+            "selected": false,
+            "text": "completed_splits",
+            "value": "completed_splits"
+          }
+        ],
+        "query": "query_id, \ncpu_time_millis,\nfailed_cpu_time_millis,\nwall_time_millis, \nqueued_time_millis,\nscheduled_time_millis,\nfailed_scheduled_time_millis,\nwaiting_time_millis, \nanalysis_time_millis,   \nplanning_time_millis,\nplanning_cpu_time_millis,\nstarting_time_millis,  \nexecution_time_millis,\ninput_blocked_time_millis,\nfailed_input_blocked_time_millis,\noutput_blocked_time_millis,\nfailed_output_blocked_time_millis,\nphysical_input_read_time_millis,\npeak_memory_bytes,\npeak_task_memory_bytes,\nphysical_input_bytes,\nphysical_input_rows,\ninternal_network_bytes,\ninternal_network_rows,  \ntotal_bytes,\ntotal_rows,\noutput_bytes,\noutput_rows,\nwritten_bytes,\nwritten_rows,\ncumulative_memory,\nfailed_cumulative_memory,\ncompleted_splits",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "text": [
+            "query_state",
+            "user",
+            "remote_client_address",
+            "catalog"
+          ],
+          "value": [
+            "query_state",
+            "user",
+            "remote_client_address",
+            "catalog"
+          ]
+        },
+        "includeAll": true,
+        "multi": true,
+        "name": "query_by",
+        "options": [
+          {
+            "selected": false,
+            "text": "query_type",
+            "value": "query_type"
+          },
+          {
+            "selected": true,
+            "text": "query_state",
+            "value": "query_state"
+          },
+          {
+            "selected": true,
+            "text": "user",
+            "value": "user"
+          },
+          {
+            "selected": false,
+            "text": "source",
+            "value": "source"
+          },
+          {
+            "selected": false,
+            "text": "principal",
+            "value": "principal"
+          },
+          {
+            "selected": true,
+            "text": "remote_client_address",
+            "value": "remote_client_address"
+          },
+          {
+            "selected": false,
+            "text": "user_agent",
+            "value": "user_agent"
+          },
+          {
+            "selected": true,
+            "text": "catalog",
+            "value": "catalog"
+          },
+          {
+            "selected": false,
+            "text": "schema",
+            "value": "schema"
+          },
+          {
+            "selected": false,
+            "text": "resource_group_id",
+            "value": "resource_group_id"
+          },
+          {
+            "selected": false,
+            "text": "server_address",
+            "value": "server_address"
+          },
+          {
+            "selected": false,
+            "text": "server_version",
+            "value": "server_version"
+          },
+          {
+            "selected": false,
+            "text": "environment",
+            "value": "environment"
+          },
+          {
+            "selected": false,
+            "text": "error_code",
+            "value": "error_code"
+          },
+          {
+            "selected": false,
+            "text": "error_type",
+            "value": "error_type"
+          },
+          {
+            "selected": false,
+            "text": "failure_type",
+            "value": "failure_type"
+          },
+          {
+            "selected": false,
+            "text": "transaction_id",
+            "value": "transaction_id"
+          }
+        ],
+        "query": "query_type,\nquery_state,\nuser,\nsource,\nprincipal,\nremote_client_address,\nuser_agent,\ncatalog,\nschema,\nresource_group_id,\nserver_address,\nserver_version,\nenvironment,\nerror_code,\nerror_type,\nfailure_type,\ntransaction_id\n",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "text": [
+            "cpu_time_millis",
+            "execution_time_millis",
+            "planning_time_millis"
+          ],
+          "value": [
+            "cpu_time_millis",
+            "execution_time_millis",
+            "planning_time_millis"
+          ]
+        },
+        "includeAll": true,
+        "multi": true,
+        "name": "query_duration_by",
+        "options": [
+          {
+            "selected": false,
+            "text": "analysis_time_millis",
+            "value": "analysis_time_millis"
+          },
+          {
+            "selected": true,
+            "text": "cpu_time_millis",
+            "value": "cpu_time_millis"
+          },
+          {
+            "selected": true,
+            "text": "execution_time_millis",
+            "value": "execution_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "failed_cpu_time_millis",
+            "value": "failed_cpu_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "failed_input_blocked_time_millis",
+            "value": "failed_input_blocked_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "failed_output_blocked_time_millis",
+            "value": "failed_output_blocked_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "failed_scheduled_time_millis",
+            "value": "failed_scheduled_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "input_blocked_time_millis",
+            "value": "input_blocked_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "output_blocked_time_millis",
+            "value": "output_blocked_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "physical_input_read_time_millis",
+            "value": "physical_input_read_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "planning_cpu_time_millis",
+            "value": "planning_cpu_time_millis"
+          },
+          {
+            "selected": true,
+            "text": "planning_time_millis",
+            "value": "planning_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "queued_time_millis",
+            "value": "queued_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "scheduled_time_millis",
+            "value": "scheduled_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "starting_time_millis",
+            "value": "starting_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "waiting_time_millis",
+            "value": "waiting_time_millis"
+          },
+          {
+            "selected": false,
+            "text": "wall_time_millis",
+            "value": "wall_time_millis"
+          }
+        ],
+        "query": "analysis_time_millis,\ncpu_time_millis,\nexecution_time_millis,\nfailed_cpu_time_millis,\nfailed_input_blocked_time_millis,\nfailed_output_blocked_time_millis,\nfailed_scheduled_time_millis,\ninput_blocked_time_millis,\noutput_blocked_time_millis,\nphysical_input_read_time_millis,\nplanning_cpu_time_millis,\nplanning_time_millis,\nqueued_time_millis,\nscheduled_time_millis,\nstarting_time_millis,\nwaiting_time_millis,\nwall_time_millis",
+        "type": "custom"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Trino Event Listeners Mysql Queries",
+  "uid": "adpjcz5",
+  "version": 6,
+  "weekStart": "",
+  "id": null,
+  "gnetId": 24872
+}
